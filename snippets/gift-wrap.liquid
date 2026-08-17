@@ -1,0 +1,230 @@
+{% liquid
+  assign gift_wrap_enabled = product.metafields.custom.gift_wrap_enabled.value
+
+  assign recipient_limit = product.metafields.custom.gift_wrap_recipient_limit.value
+  assign sender_limit = product.metafields.custom.gift_wrap_sender_limit.value
+  assign message_limit = product.metafields.custom.gift_wrap_message_limit.value
+
+  if recipient_limit == blank
+    assign recipient_limit = settings.gift_wrap_recipient_limit
+  endif
+
+  if sender_limit == blank
+    assign sender_limit = settings.gift_wrap_sender_limit
+  endif
+
+  if message_limit == blank
+    assign message_limit = settings.gift_wrap_message_limit
+  endif
+
+  assign gift_wrap_product = settings.gift_wrap_product
+  assign gift_wrap_variant = gift_wrap_product.selected_or_first_available_variant
+%}
+{% if gift_wrap_enabled and gift_wrap_product != blank and gift_wrap_variant != blank %}
+  <div
+    class="gift-wrap mt-6"
+    data-gift-wrap
+    data-gift-wrap-variant-id="{{ gift_wrap_variant.id }}"
+    data-gift-wrap-recipient-limit="{{ recipient_limit }}"
+    data-gift-wrap-sender-limit="{{ sender_limit }}"
+    data-gift-wrap-message-limit="{{ message_limit }}"
+  >
+  <input
+        type="hidden"
+        name="properties[_gift_wrap_id]"
+        value=""
+        data-gift-wrap-id
+        >
+    <div class="gift-wrap__header flex items-center justify-between gap-4">
+      <label
+        for="GiftWrap-{{ section.id }}"
+        class="flex cursor-pointer items-center gap-3 mb-[12px] has-[:checked]:mb-0"
+      >
+            <input
+                id="GiftWrap-{{ section.id }}"
+                type="checkbox"
+class="gift-wrap__toggle
+w-[15px]
+h-[15px]
+rounded-[4px]
+border-[1px]
+border-[#1E1E1E]
+bg-white
+appearance-none
+cursor-pointer
+checked:bg-[#1E1E1E]
+checked:border-[#1E1E1E]
+relative
+after:content-['']
+after:absolute
+after:hidden
+after:left-[4px]
+after:top-[1px]
+after:w-[5px]
+after:h-[9px]
+after:border-r-[2px]
+after:border-b-[2px]
+after:border-white
+after:rotate-45
+checked:after:block"
+                data-gift-wrap-toggle
+                aria-controls="GiftWrapContent-{{ section.id }}"
+                aria-expanded="false"
+            >
+
+            <span class="font-normal text-base leading-[26px] tracking-[0.16px] text-[16px] text-[#1E1E1E]">
+            Wrap as a gift?
+            <span class="gift-wrap__price">
+                (+{{ gift_wrap_variant.price | money }})
+            </span>
+            </span>
+        </label>
+    </div>
+
+    <div
+      id="GiftWrapContent-{{ section.id }}"
+      class="gift-wrap__content mt-6 hidden"
+      data-gift-wrap-content
+      aria-hidden="true"
+    >
+      <div class="gift-wrap__fields space-y-[16px]">
+
+        {%- comment -%}
+          Recipient
+        {%- endcomment -%}
+
+        <div class="gift-wrap__field">
+          <label
+            for="GiftWrapRecipient-{{ section.id }}"
+            class="font-normal text-base leading-[26px] tracking-[0.16px] text-[16px] text-[#1E1E1E] mb-[8px]"
+          >
+            To
+          </label>
+
+          <input
+            id="GiftWrapRecipient-{{ section.id }}"
+            type="text"
+            name="properties[Gift recipient]"
+            value=""
+            maxlength="{{ recipient_limit }}"
+            placeholder="Recipient's name"
+            autocomplete="name"
+            class="gift-wrap__input rounded-[4px]
+border
+border-[#B3B3B3]
+px-4
+py-2
+text-[16px]
+text-[#1E1E1E]
+placeholder:text-[#B3B3B3]
+text-base
+leading-[26px]
+tracking-[0.16px] block w-full outline-none focus-visible:outline-none focus-visible:ring-0 focus-visible:shadow-none"
+            data-gift-wrap-field="recipient"
+            data-gift-wrap-limit="{{ recipient_limit }}"
+            aria-describedby="GiftWrapRecipientCounter-{{ section.id }}"
+          >
+          <div
+            id="GiftWrapRecipientCounter-{{ section.id }}"
+            class="gift-wrap__counter mt-1 text-sm text-neutral-500 hidden"
+          >
+            <span data-gift-wrap-count="recipient">0</span>/<span>{{ recipient_limit }}</span>
+          </div>
+        </div>
+
+        {%- comment -%}
+          Sender
+        {%- endcomment -%}
+
+        <div class="gift-wrap__field">
+          <label
+            for="GiftWrapSender-{{ section.id }}"
+            class="font-normal text-base leading-[26px] tracking-[0.16px] text-[16px] text-[#1E1E1E] mb-[8px]"
+          >
+            From
+          </label>
+
+          <input
+            id="GiftWrapSender-{{ section.id }}"
+            type="text"
+            name="properties[Gift sender]"
+            value=""
+            maxlength="{{ sender_limit }}"
+            placeholder="Sender's name"
+            autocomplete="name"
+            class="gift-wrap__input
+            rounded-[4px]
+border
+border-[#B3B3B3]
+px-4
+py-2
+text-[16px]
+text-[#1E1E1E]
+placeholder:text-[#B3B3B3]
+text-base
+leading-[26px]
+tracking-[0.16px] block w-full outline-none focus-visible:outline-none focus-visible:ring-0 focus-visible:shadow-none"
+            data-gift-wrap-field="sender"
+            data-gift-wrap-limit="{{ sender_limit }}"
+            aria-describedby="GiftWrapSenderCounter-{{ section.id }}"
+          >
+
+          <div
+            id="GiftWrapSenderCounter-{{ section.id }}"
+            class="gift-wrap__counter mt-1 text-sm text-neutral-500 hidden"
+          >
+            <span data-gift-wrap-count="sender">0</span>/<span>{{ sender_limit }}</span>
+          </div>
+        </div>
+
+        {%- comment -%}
+          Gift message
+        {%- endcomment -%}
+
+        <div class="gift-wrap__field">
+          <label
+            for="GiftWrapMessage-{{ section.id }}"
+            class="font-normal text-base leading-[26px] tracking-[0.16px] text-[16px] text-[#1E1E1E] mb-[8px]"
+          >
+            Gift message
+          </label>
+
+          <textarea
+            id="GiftWrapMessage-{{ section.id }}"
+            name="properties[Gift message]"
+            rows="5"
+            maxlength="{{ message_limit }}"
+            placeholder="Type your message here"
+            class="gift-wrap__textarea
+            w-full
+  h-[140px]
+  rounded-[4px]
+  border
+  border-[#B3B3B3]
+  px-4
+  py-3
+  text-[16px]
+  text-[#1E1E1E]
+  placeholder:text-[#B3B3B3]
+  leading-[26px]
+  outline-none
+  focus-visible:outline-none
+  focus-visible:ring-0
+  focus-visible:shadow-none"
+            data-gift-wrap-field="message"
+            data-gift-wrap-limit="{{ message_limit }}"
+            aria-describedby="GiftWrapMessageCounter-{{ section.id }}"
+          ></textarea>
+
+          <div
+            id="GiftWrapMessageCounter-{{ section.id }}"
+            class="gift-wrap__counter hidden"
+          >
+            <span data-gift-wrap-count="message">0</span>/<span>{{ message_limit }}</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+{% endif %}
